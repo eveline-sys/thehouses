@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Houses — Salescall Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --zand:#f8f6f2;
+  --zwart:#000000;
+  --donkerbeige:#837d77;
+  --midgrijs:#a7a4ac;
+  --lichtrand:#e0ddd8;
+  --subtiel:#f0ece4;
+  --wit:#ffffff;
+  --muted:#6b6660;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--zand);color:var(--zwart);font-size:15px;}
+
+.scroll-bar{position:fixed;top:0;left:0;height:2px;background:var(--zand);width:0%;z-index:300;transition:width 0.1s linear;}
+.hidden{display:none!important;}
+.pagina{display:none;}
+.pagina.on{display:block;}
+
+input[type=range]{-webkit-appearance:none;height:2px;background:var(--lichtrand);border-radius:2px;outline:none;cursor:pointer;flex:1;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--zwart);cursor:pointer;transition:transform 0.15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+
+/* ══ STICKY NAV ══ */
+.nav{position:sticky;top:0;z-index:200;background:var(--zwart);display:flex;align-items:center;padding:0 48px;border-bottom:0.5px solid #1a1a1a;}
+.nav-logo{display:flex;align-items:center;gap:10px;margin-right:32px;padding:14px 0;}
+.nav-logo-txt{font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--zand);}
+.nav-tabs{display:flex;gap:0;flex:1;}
+.nav-tab{padding:16px 20px;font-size:12px;letter-spacing:0.04em;color:#555;cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;}
+.nav-tab.on{color:var(--zand);border-bottom-color:var(--zand);}
+.nav-tab:hover{color:#999;}
+
+/* ══ HERO ══ */
+.hero{padding:72px 48px 68px;text-align:center;background:var(--zand);border-bottom:0.5px solid var(--lichtrand);position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:200px;font-weight:300;font-style:italic;color:var(--zwart);opacity:0.025;pointer-events:none;white-space:nowrap;}
+.hero-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:16px;position:relative;}
+.hero-h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:62px;line-height:1.1;color:var(--zwart);margin-bottom:16px;position:relative;letter-spacing:-0.01em;}
+.hero-h1 em{font-style:italic;}
+.hero-p{font-size:16px;color:var(--donkerbeige);line-height:1.7;max-width:420px;margin:0 auto;position:relative;}
+
+/* ══ ZWART BLOK ══ */
+.blok-zwart{background:var(--zwart);padding:52px 48px;position:relative;overflow:hidden;}
+.bz-bg{position:absolute;right:-10px;bottom:-20px;font-family:'Cormorant Garamond',serif;font-size:150px;font-weight:300;font-style:italic;color:#fff;opacity:0.04;line-height:1;pointer-events:none;white-space:nowrap;}
+.bz-nr{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#444;margin-bottom:12px;}
+.bz-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:44px;color:var(--zand);line-height:1.2;margin-bottom:10px;}
+.bz-sub{font-size:15px;color:#777;line-height:1.65;max-width:440px;}
+
+/* ══ COMPETENTIES ══ */
+.comp-sectie{padding:56px 48px;background:var(--wit);border-bottom:0.5px solid var(--lichtrand);}
+.comp-intro{margin-bottom:28px;}
+.comp-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:12px;}
+.comp-h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:32px;color:var(--zwart);line-height:1.2;margin-bottom:10px;}
+.comp-h2 em{font-style:italic;}
+.comp-p{font-size:13px;color:var(--muted);line-height:1.65;}
+.voortgang{font-size:11px;color:var(--midgrijs);margin-bottom:20px;}
+.voortgang span{color:var(--zwart);font-weight:500;}
+.comp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:24px;}
+.comp-blok{background:var(--zand);border:0.5px solid var(--lichtrand);border-radius:12px;padding:16px 18px;}
+.comp-naam{font-size:13px;font-weight:500;color:var(--zwart);margin-bottom:4px;}
+.comp-sub-txt{font-size:11px;color:var(--midgrijs);margin-bottom:14px;line-height:1.4;}
+.stand-rij{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+.stn{padding:9px 4px;text-align:center;border:0.5px solid var(--lichtrand);border-radius:8px;cursor:pointer;background:var(--wit);font-family:inherit;transition:all 0.15s;}
+.stn:hover{border-color:#a09a93;}
+.stn.s0.on{background:#f0ece4;border-color:#837d77;}
+.stn.s1.on{background:#eef0f5;border-color:#8899bb;}
+.stn.s2.on{background:var(--zwart);border-color:var(--zwart);}
+.stn-i{font-size:13px;margin-bottom:4px;}
+.stn-l{font-size:10px;color:var(--donkerbeige);line-height:1.2;}
+.stn.s0.on .stn-l{color:#6b6660;}
+.stn.s1.on .stn-l{color:#445577;}
+.stn.s2.on .stn-l{color:var(--zand);}
+.res-wrap{display:none;}
+.res-wrap.visible{display:block;}
+.res-bars{margin-bottom:16px;}
+.res-rij{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.res-naam{font-size:11px;color:var(--donkerbeige);min-width:120px;}
+.res-bw{flex:1;height:4px;background:var(--lichtrand);border-radius:2px;overflow:hidden;}
+.res-b{height:4px;border-radius:2px;transition:width 0.5s ease;}
+.res-b.s0{background:#c5bfb9;width:16%;}
+.res-b.s1{background:#8899bb;width:52%;}
+.res-b.s2{background:var(--zwart);width:100%;}
+.res-tag{font-size:10px;min-width:90px;text-align:right;}
+.res-tag.s0{color:var(--midgrijs);}
+.res-tag.s1{color:#8899bb;}
+.res-tag.s2{color:var(--zwart);font-weight:500;}
+.res-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.rb{border-radius:10px;padding:14px;}
+.rb.mee{background:var(--subtiel);}
+.rb.bouw{background:var(--zwart);}
+.rb-title{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;}
+.rb.mee .rb-title{color:var(--midgrijs);}
+.rb.bouw .rb-title{color:#444;}
+.rpill{display:inline-block;font-size:10px;padding:3px 9px;border-radius:20px;margin:2px 2px 0 0;}
+.rb.mee .rpill{background:#e0ddd8;color:#555;}
+.rb.bouw .rpill{background:#1a1a1a;color:#777;}
+.res-empty{font-size:11px;font-style:italic;}
+.rb.mee .res-empty{color:#c5bfb9;}
+.rb.bouw .res-empty{color:#333;}
+.concl-box{background:var(--zwart);border-radius:12px;padding:22px;}
+.concl-score-wrap{margin-bottom:18px;padding-bottom:18px;border-bottom:0.5px solid #1a1a1a;}
+.concl-score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.concl-score-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#555;}
+.concl-score-pct{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--zand);line-height:1;}
+.concl-balk-bg{height:6px;background:#1a1a1a;border-radius:3px;overflow:hidden;margin-bottom:10px;}
+.concl-balk-fill{height:6px;background:var(--zand);border-radius:3px;width:0%;transition:width 0.6s ease;}
+.concl-score-sub{font-size:12px;color:#555;line-height:1.5;}
+.concl-txt{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--zand);line-height:1.4;margin-bottom:16px;}
+.btn-wit{width:100%;padding:13px;background:var(--zand);color:var(--zwart);border:none;border-radius:9px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:500;letter-spacing:0.04em;transition:opacity 0.2s;}
+.btn-wit:hover{opacity:0.85;}
+
+/* ══ CITAAT ══ */
+.citaat{padding:64px 80px;background:var(--zand);text-align:center;border-top:0.5px solid var(--lichtrand);border-bottom:0.5px solid var(--lichtrand);}
+.citaat-txt{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:36px;color:var(--zwart);line-height:1.4;margin-bottom:14px;}
+.citaat-by{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--donkerbeige);}
+
+/* ══ CALCULATOR ══ */
+.calc-sectie{padding:56px 48px;background:var(--subtiel);border-bottom:0.5px solid var(--lichtrand);position:relative;overflow:hidden;}
+.cs-bg{position:absolute;top:10px;right:20px;font-family:'Cormorant Garamond',serif;font-size:200px;font-weight:300;color:var(--zwart);opacity:0.04;line-height:1;pointer-events:none;}
+.cs-nr{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:12px;}
+.cs-h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:32px;color:var(--zwart);line-height:1.2;margin-bottom:24px;}
+.cs-h2 em{font-style:italic;}
+.tgl-rij{display:flex;background:var(--wit);border:0.5px solid var(--lichtrand);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;}
+.tgl{flex:1;padding:10px;text-align:center;font-size:12px;border:none;border-radius:9px;cursor:pointer;background:none;color:var(--donkerbeige);font-family:inherit;transition:all 0.2s;}
+.tgl.on{background:var(--zwart);color:var(--zand);font-weight:500;}
+.kaart{background:var(--wit);border:0.5px solid var(--lichtrand);border-radius:14px;padding:22px;margin-bottom:12px;}
+.k-title{font-size:15px;font-weight:500;color:var(--zwart);margin-bottom:4px;}
+.k-sub{font-size:13px;color:var(--midgrijs);margin-bottom:16px;line-height:1.5;}
+.sl-rij{display:flex;align-items:center;gap:10px;margin-bottom:13px;}
+.sl-l{font-size:14px;color:var(--donkerbeige);min-width:150px;line-height:1.4;}
+.sl-v{font-size:15px;font-weight:500;color:var(--zwart);min-width:62px;text-align:right;}
+.nw{margin-bottom:14px;}
+.nw label{font-size:10px;color:var(--donkerbeige);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em;}
+.nw-rij{display:flex;}
+.nw-pre{background:var(--subtiel);border:0.5px solid var(--lichtrand);border-right:none;border-radius:9px 0 0 9px;padding:10px 13px;font-size:14px;color:var(--donkerbeige);display:flex;align-items:center;}
+.nw-rij input{border:0.5px solid var(--lichtrand);border-radius:0 9px 9px 0;padding:10px 13px;font-size:18px;font-weight:500;font-family:inherit;background:var(--wit);color:var(--zwart);width:100%;-moz-appearance:textfield;outline:none;}
+.nw-rij input::-webkit-outer-spin-button,.nw-rij input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.sb{background:var(--subtiel);border-radius:8px;padding:10px 13px;}
+.sb .sl{font-size:10px;color:var(--midgrijs);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.06em;}
+.sb .sv{font-size:15px;font-weight:500;color:var(--zwart);}
+.sb .ss{font-size:10px;color:#c5bfb9;margin-top:2px;}
+.sc-rij{display:flex;background:var(--wit);border:0.5px solid var(--lichtrand);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px;}
+.sc{flex:1;padding:10px 8px;text-align:center;font-size:11px;border:none;border-radius:9px;cursor:pointer;background:none;font-family:inherit;color:var(--donkerbeige);transition:all 0.2s;}
+.sc-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:3px;}
+.sc.starter.on{background:var(--subtiel);color:var(--zwart);border:0.5px solid var(--lichtrand);}
+.sc.starter.on .sc-badge{background:#e0ddd8;color:#555;}
+.sc.starter .sc-badge{background:transparent;color:var(--midgrijs);}
+.sc.gevorderd.on{background:var(--zwart);color:var(--zand);}
+.sc.gevorderd.on .sc-badge{background:#1a1a1a;color:var(--donkerbeige);}
+.sc.gevorderd .sc-badge{background:transparent;color:var(--midgrijs);}
+.model-blok{background:var(--wit);border:0.5px solid var(--lichtrand);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:border-color 0.2s;}
+.model-blok:hover{border-color:#c5bfb9;}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;}
+.mhl{display:flex;align-items:center;gap:12px;}
+.mdot{width:10px;height:10px;border-radius:50%;background:var(--lichtrand);flex-shrink:0;transition:background 0.2s;}
+.mdot.on{background:var(--zwart);}
+.m-naam{font-size:15px;font-weight:500;color:var(--zwart);}
+.m-sub{font-size:13px;color:var(--midgrijs);margin-top:2px;}
+.mtog{width:40px;height:22px;border-radius:11px;background:var(--lichtrand);position:relative;cursor:pointer;border:none;transition:background 0.2s;flex-shrink:0;}
+.mtog.on{background:var(--zwart);}
+.mtog::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--wit);top:3px;left:3px;transition:left 0.2s;}
+.mtog.on::after{left:21px;}
+.mbody{display:none;padding:0 20px 18px;border-top:0.5px solid #f5f3ef;}
+.mbody.open{display:block;padding-top:16px;}
+.ipill{display:inline-flex;background:var(--subtiel);border-radius:6px;padding:6px 12px;font-size:13px;color:var(--donkerbeige);margin-bottom:14px;}
+.rekensom{background:var(--subtiel);border-radius:9px;padding:13px 15px;margin-top:8px;}
+.rs-s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.rs-t{font-size:13px;color:var(--donkerbeige);}
+.rs-t span{font-weight:500;color:var(--zwart);}
+.rs-arr{font-size:13px;color:#c5bfb9;}
+.rs-u{padding-top:9px;border-top:0.5px solid var(--lichtrand);display:flex;align-items:center;justify-content:space-between;}
+.rs-l{font-size:13px;color:var(--donkerbeige);}
+.rs-ls{font-size:12px;color:#c5bfb9;margin-top:2px;}
+.rs-v{font-size:22px;font-weight:500;color:var(--zwart);}
+.cpill{display:inline-block;font-size:11px;background:var(--subtiel);color:var(--midgrijs);padding:5px 11px;border-radius:20px;border:0.5px dashed var(--lichtrand);}
+
+/* ══ EINDRESULTAAT ══ */
+.eind{padding:56px 48px;background:var(--zwart);position:relative;overflow:hidden;}
+.eind-bg{position:absolute;left:-10px;top:-10px;font-family:'Cormorant Garamond',serif;font-size:220px;font-weight:300;color:#fff;opacity:0.03;line-height:1;pointer-events:none;}
+.eind-nr{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#444;margin-bottom:16px;}
+.sc-eind{display:flex;background:#111;border:0.5px solid #1a1a1a;border-radius:12px;padding:4px;gap:4px;margin-bottom:22px;}
+.sce{flex:1;padding:10px 8px;text-align:center;font-size:11px;border:none;border-radius:9px;cursor:pointer;background:none;font-family:inherit;color:#555;transition:all 0.2s;}
+.sce-b{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:3px;}
+.sce.starter.on{background:#1a1a1a;color:var(--zand);}
+.sce.starter.on .sce-b{background:#222;color:#777;}
+.sce.starter .sce-b{background:transparent;color:#444;}
+.sce.gevorderd.on{background:var(--zand);color:var(--zwart);}
+.sce.gevorderd.on .sce-b{background:#e0ddd8;color:#555;}
+.sce.gevorderd .sce-b{background:transparent;color:#444;}
+.eind-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;margin-bottom:22px;}
+.eind-groot{font-family:'Cormorant Garamond',serif;font-size:84px;font-weight:300;color:var(--zand);line-height:1;margin-bottom:8px;}
+.eind-groot-sub{font-size:14px;color:#777;}
+.eind-rij{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:0.5px solid #222;}
+.eind-rij:last-child{border-bottom:none;}
+.eind-rl{font-size:14px;color:#777;}
+.eind-rv{font-size:18px;font-weight:500;color:var(--zand);}
+.eind-verschil{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:0.5px solid #222;}
+.eind-vl{font-size:14px;color:#777;}
+.eind-vv{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;}
+
+/* ══ BEZWAREN ══ */
+.bezwaar-sectie{padding:56px 48px;background:var(--wit);border-bottom:0.5px solid var(--lichtrand);}
+.bw-invoer-wrap{margin-bottom:20px;}
+.bw-invoer{width:100%;padding:14px 18px;border:0.5px solid var(--lichtrand);border-radius:10px;font-size:14px;font-family:inherit;background:var(--zand);color:var(--zwart);outline:none;transition:border-color 0.2s;}
+.bw-invoer:focus{border-color:#a09a93;}
+
+.bw-geen{display:none;font-size:13px;color:var(--midgrijs);font-style:italic;margin-bottom:16px;}
+.bw-geen.visible{display:block;}
+
+.bw-antwoord{display:none;border-radius:14px;overflow:hidden;}
+.bw-antwoord.visible{display:block;}
+
+.bwa-top{background:var(--zwart);padding:28px 32px;}
+.bwa-tag{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#444;margin-bottom:10px;}
+.bwa-herkenning{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;font-style:italic;color:var(--zand);line-height:1.35;margin-bottom:0;}
+
+.bwa-bottom{background:var(--subtiel);padding:24px 32px;border:0.5px solid var(--lichtrand);border-top:none;border-radius:0 0 14px 14px;}
+.bwa-aanpak-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:12px;}
+.bwa-aanpak{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px;}
+.bwa-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.bwa-pill{font-size:11px;padding:4px 11px;border-radius:20px;background:#e0ddd8;color:#555;}
+.bwa-pill.zwart{background:var(--zwart);color:var(--zand);}
+
+.bw-notities{margin-top:20px;background:var(--zand);border:0.5px solid var(--lichtrand);border-radius:14px;padding:24px;}
+.bwn-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:6px;}
+.bwn-sub{font-size:12px;color:var(--midgrijs);margin-bottom:18px;line-height:1.5;}
+.bwn-veld-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.bwn-veld{display:flex;align-items:center;gap:12px;}
+.bwn-nr{width:26px;height:26px;border-radius:50%;background:var(--zwart);color:var(--zand);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bwn-input{flex:1;padding:11px 14px;border:0.5px solid var(--lichtrand);border-radius:9px;font-size:13px;font-family:inherit;background:var(--wit);color:var(--zwart);outline:none;transition:border-color 0.2s;}
+.bwn-input:focus{border-color:#a09a93;}
+.bwn-input::placeholder{color:#c5bfb9;}
+.bwn-reset{background:none;border:none;font-size:11px;color:#c5bfb9;cursor:pointer;font-family:inherit;padding:0;letter-spacing:0.04em;}
+.bwn-reset:hover{color:var(--donkerbeige);}
+
+/* ══ TIJDLIJN ══ */
+.tl-sectie{padding:56px 48px;background:var(--subtiel);border-bottom:0.5px solid var(--lichtrand);}
+.tl-intro{margin-bottom:36px;}
+.tl-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:12px;}
+.tl-h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:32px;color:var(--zwart);line-height:1.2;margin-bottom:10px;}
+.tl-h2 em{font-style:italic;}
+.tl-p{font-size:13px;color:var(--muted);line-height:1.65;}
+.tijdlijn{position:relative;padding-left:52px;}
+.tijdlijn::before{content:'';position:absolute;left:16px;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,#c5bfb9,#000);}
+.stap{position:relative;margin-bottom:0;}
+.stap-dot{position:absolute;left:-36px;top:10px;width:14px;height:14px;border-radius:50%;border:1.5px solid #a09a93;background:var(--zand);z-index:1;}
+.stap.fase-begin .stap-dot{background:#f8f6f2;border-color:#c5bfb9;}
+.stap.fase-mindset .stap-dot{background:#f0ece4;border-color:#837d77;}
+.stap.fase-leren .stap-dot{background:#dde8e3;border-color:#5a8a78;}
+.stap.fase-praktijk .stap-dot{background:#e2dde8;border-color:#7a6fa0;}
+.stap.fase-eind .stap-dot{background:#000;border-color:#000;width:18px;height:18px;left:-38px;top:8px;}
+.stap-inner{background:var(--wit);border:0.5px solid var(--lichtrand);border-radius:12px;padding:18px 20px;margin-bottom:12px;}
+.stap-tag{font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:#a09a93;margin-bottom:6px;}
+.stap.fase-mindset .stap-tag{color:#837d77;}
+.stap.fase-leren .stap-tag{color:#5a8a78;}
+.stap.fase-praktijk .stap-tag{color:#7a6fa0;}
+.stap.fase-eind .stap-tag{color:#837d77;}
+.stap-titel{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;color:var(--zwart);line-height:1.25;margin-bottom:8px;}
+.stap.fase-eind .stap-titel{font-style:italic;font-weight:300;font-size:20px;}
+.stap-desc{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:12px;}
+.stap-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.pill{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--subtiel);color:var(--donkerbeige);}
+.pill.groen{background:#dde8e3;color:#3d7a67;}
+.pill.paars{background:#e2dde8;color:#6b5fa0;}
+.pill.zwart{background:#000;color:#f8f6f2;}
+
+/* ══ BELOFTE ══ */
+.belofte-sectie{padding:56px 48px;background:var(--wit);border-bottom:0.5px solid var(--lichtrand);position:relative;overflow:hidden;}
+.bs-bg{position:absolute;top:10px;right:20px;font-family:'Cormorant Garamond',serif;font-size:180px;font-weight:300;color:var(--zwart);opacity:0.04;line-height:1;pointer-events:none;}
+.bs-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--donkerbeige);margin-bottom:12px;}
+.bs-h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:32px;color:var(--zwart);line-height:1.2;margin-bottom:24px;}
+.bs-h2 em{font-style:italic;}
+.belofte-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.belofte-kaart{background:var(--zand);border:0.5px solid var(--lichtrand);border-radius:12px;padding:20px;}
+.bk-nr{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--zwart);opacity:0.2;margin-bottom:8px;line-height:1;}
+.bk-title{font-size:13px;font-weight:500;color:var(--zwart);margin-bottom:6px;}
+.bk-sub{font-size:11px;color:var(--midgrijs);line-height:1.5;}
+
+/* ══ FOOTER ══ */
+.footer{padding:40px 48px;text-align:center;border-top:0.5px solid var(--lichtrand);background:var(--zand);}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:22px;color:var(--zwart);margin-bottom:6px;}
+.footer-sub{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#c5bfb9;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.hero{animation:fadeUp 0.8s ease both;}
+</style>
+</head>
+<body>
+
+<div class="scroll-bar" id="scroll-bar"></div>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <rect x="2" y="2" width="7" height="18" rx="1" fill="#f8f6f2"/>
+      <rect x="13" y="2" width="7" height="18" rx="1" fill="#f8f6f2"/>
+      <rect x="2" y="8" width="18" height="6" rx="1" fill="#f8f6f2"/>
+    </svg>
+    <span class="nav-logo-txt">The Houses</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab on" onclick="toonPagina(0)">Verdienpotentieel</button>
+    <button class="nav-tab" onclick="toonPagina(1)">De opleiding</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════
+     PAGINA 1
+══════════════════════════ -->
+<div class="pagina on" id="p0">
+
+  <div class="hero">
+    <div class="hero-bg">The Houses</div>
+    <div class="hero-label">Salescall Tool</div>
+    <h1 class="hero-h1">Jouw pad naar<br><em>vrijheid op eigen voorwaarden</em></h1>
+    <p class="hero-p">Voor de vrouw die weet dat er meer in haar zit. Ontdek wat jij al meebrengt — en wat jij kunt gaan verdienen.</p>
+  </div>
+
+  <div class="blok-zwart">
+    <div class="bz-bg">Profiel</div>
+    <div class="bz-nr">01 — Jouw profiel</div>
+    <div class="bz-title">Waar sta jij nu al sterk in?</div>
+    <p class="bz-sub">6 competenties die nodig zijn voor succes. Klik aan waar je staat — we laten zien wat je meebrengt en wat we samen opbouwen.</p>
+  </div>
+
+  <div class="comp-sectie">
+    <div class="comp-intro">
+      <div class="comp-label">Jouw competenties</div>
+      <h2 class="comp-h2">Wat breng jij al <em>mee?</em></h2>
+      <p class="comp-p">Klik per competentie één stand aan.</p>
+    </div>
+    <div class="voortgang">Beantwoord: <span id="vt">0</span> van 6</div>
+    <div class="comp-grid" id="comp-lijst"></div>
+    <div class="res-wrap" id="res-wrap">
+      <div class="res-split">
+        <div class="rb mee"><div class="rb-title">Jij brengt al mee</div><div id="mee-lijst"><span class="res-empty">Nog geen sterktes aangevinkt</span></div></div>
+        <div class="rb bouw"><div class="rb-title">Wij bouwen samen</div><div id="bouw-lijst"><span class="res-empty">Selecteer competenties</span></div></div>
+      </div>
+      <div class="concl-box">
+        <div class="concl-score-wrap" id="concl-score-wrap" style="display:none;">
+          <div class="concl-score-header">
+            <div class="concl-score-label">Gereedheid om te starten</div>
+            <div class="concl-score-pct" id="concl-score-pct">0%</div>
+          </div>
+          <div class="concl-balk-bg">
+            <div class="concl-balk-fill" id="concl-balk-fill"></div>
+          </div>
+          <div class="concl-score-sub" id="concl-score-sub"></div>
+        </div>
+        <div class="concl-txt" id="concl-txt">Vul alle competenties in om jouw startprofiel te zien.</div>
+        <button class="btn-wit" onclick="document.getElementById('calc-anker').scrollIntoView({behavior:'smooth'})">Bekijk jouw verdienpotentieel →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="citaat">
+    <div class="citaat-txt">"Liefdevol scherp,<br>zodat je eindelijk voor jezelf kiest."</div>
+    <div class="citaat-by">Eveline de Vries · Oprichter The Houses</div>
+  </div>
+
+  <div class="calc-sectie" id="calc-anker">
+    <div class="cs-bg">02</div>
+    <div class="cs-nr">02 — Verdienpotentieel</div>
+    <h2 class="cs-h2">Wat kun jij<br><em>gaan verdienen?</em></h2>
+    <div class="tgl-rij">
+      <button class="tgl on" onclick="setSit('loon')">Ik werk in loondienst</button>
+      <button class="tgl" onclick="setSit('zelf')">Ik werk als zelfstandige</button>
+    </div>
+    <div id="blok-loon" class="kaart">
+      <div class="k-title">Huidige situatie</div>
+      <div class="k-sub">Wat krijg je netto per maand op je rekening, en hoeveel uur werk je daarvoor?</div>
+      <div class="nw"><label>Netto maandsalaris</label><div class="nw-rij"><span class="nw-pre">€</span><input type="number" id="netto" value="2100" min="500" max="8000" step="50" oninput="calc()"></div></div>
+      <div class="sl-rij" style="margin-bottom:8px;"><span class="sl-l">Uren per week</span><input type="range" min="4" max="40" value="36" step="1" id="uren-loon" oninput="calc()"><span class="sl-v" id="uren-loon-v">36u</span></div>
+      <div class="sg">
+        <div class="sb"><div class="sl">Netto per maand</div><div class="sv" id="loon-maand">€ 2.100</div></div>
+        <div class="sb"><div class="sl">Netto per uur</div><div class="sv" id="loon-uur">€ 15</div><div class="ss">op basis van <span id="loon-u">36</span>u/week</div></div>
+      </div>
+    </div>
+    <div id="blok-zelf" class="kaart hidden">
+      <div class="k-title">Huidige situatie</div>
+      <div class="k-sub">Wat factureer je gemiddeld per uur en hoeveel uur werk je per week?</div>
+      <div class="sl-rij"><span class="sl-l">Uurtarief</span><input type="range" min="15" max="200" value="55" step="1" id="uur" oninput="calc()"><span class="sl-v" id="uur-v">€ 55</span></div>
+      <div class="sl-rij" style="margin-bottom:8px;"><span class="sl-l">Uren per week</span><input type="range" min="4" max="40" value="32" step="1" id="uwk" oninput="calc()"><span class="sl-v" id="uwk-v">32u</span></div>
+      <div class="sg">
+        <div class="sb"><div class="sl">Omzet per maand</div><div class="sv" id="zelf-maand">€ 7.040</div></div>
+        <div class="sb"><div class="sl">Per uur</div><div class="sv" id="zelf-uur">€ 55</div></div>
+      </div>
+    </div>
+    <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--donkerbeige);margin:20px 0 10px;">Scenario</div>
+    <div class="sc-rij">
+      <button class="sc starter on" onclick="setScenario('starter')">Starter<br><span class="sc-badge">€ 200/deal · 40% conversie</span></button>
+      <button class="sc gevorderd" onclick="setScenario('gevorderd')">Gevorderd<br><span class="sc-badge">instelbaar · groeiend</span></button>
+    </div>
+    <div id="gev-inst" class="kaart hidden">
+      <div class="k-title">Groeiscenario instellen</div>
+      <div class="k-sub">Pas aan op basis van wat je in de community ziet.</div>
+      <div class="sl-rij"><span class="sl-l">Commissie per deal</span><input type="range" min="200" max="1500" value="350" step="50" id="g-comm" oninput="calc()"><span class="sl-v" id="g-comm-v">€ 350</span></div>
+      <div class="sl-rij" style="margin-bottom:0;"><span class="sl-l">Conversie</span><input type="range" min="20" max="80" value="50" step="5" id="g-conv" oninput="calc()"><span class="sl-v" id="g-conv-v">50%</span></div>
+    </div>
+    <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--donkerbeige);margin:20px 0 12px;">Zet aan wat bij jou past</div>
+    <div class="model-blok">
+      <div class="mhdr" onclick="toggleM('closer')"><div class="mhl"><div class="mdot on" id="dot-closer"></div><div><div class="m-naam">Closer</div><div class="m-sub">High-ticket salesgesprekken voeren</div></div></div><button class="mtog on" id="tog-closer" onclick="event.stopPropagation();toggleM('closer')"></button></div>
+      <div class="mbody open" id="body-closer">
+        <div class="ipill" id="closer-pill">€ 200 commissie per deal · 40% conversie</div>
+        <div class="sl-rij"><span class="sl-l">Calls per week</span><input type="range" min="1" max="25" value="7" step="1" id="c-calls" oninput="calc()"><span class="sl-v" id="c-calls-v">7</span></div>
+        <div class="rekensom">
+          <div class="rs-s"><div class="rs-t"><span id="c-ct">7</span> calls/week</div><div class="rs-arr">×</div><div class="rs-t">4 weken</div><div class="rs-arr">×</div><div class="rs-t"><span id="c-convt">40%</span></div><div class="rs-arr">=</div><div class="rs-t"><span id="c-deals">11</span> deals/maand</div></div>
+          <div class="rs-u"><div><div class="rs-l">Netto per maand</div><div class="rs-ls">na ~35% belasting (starter)</div></div><div class="rs-v" id="c-netto">€ 1.456</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="model-blok">
+      <div class="mhdr" onclick="toggleM('setter')"><div class="mhl"><div class="mdot" id="dot-setter"></div><div><div class="m-naam">Setter</div><div class="m-sub">Kwalitatieve afspraken inplannen voor closers</div></div></div><button class="mtog" id="tog-setter" onclick="event.stopPropagation();toggleM('setter')"></button></div>
+      <div class="mbody" id="body-setter">
+        <div class="ipill" id="setter-pill">€ 3.200 dealwaarde · 40% conversie · + € 500 flat fee</div>
+        <div class="sl-rij"><span class="sl-l">Uren per week als setter</span><input type="range" min="5" max="40" value="10" step="1" id="s-uren" oninput="calc()"><span class="sl-v" id="s-uren-v">10u</span></div>
+        <div class="rekensom">
+          <div class="rs-s">
+            <div class="rs-t"><span id="s-ut">10</span> uur/week</div>
+            <div class="rs-arr">÷</div>
+            <div class="rs-t">2,4</div>
+            <div class="rs-arr">=</div>
+            <div class="rs-t"><span id="s-calls">4</span> calls/week</div>
+            <div class="rs-arr">×</div>
+            <div class="rs-t">4 weken × 40%</div>
+            <div class="rs-arr">=</div>
+            <div class="rs-t"><span id="s-deals">7</span> deals/maand</div>
+          </div>
+          <div class="rs-s" style="margin-bottom:10px;">
+            <div class="rs-t"><span id="s-deals2">7</span> deals × 7% × <span id="s-dw">€ 2.000</span></div>
+            <div class="rs-arr">+</div>
+            <div class="rs-t">€ 500 flat fee</div>
+            <div class="rs-arr">=</div>
+            <div class="rs-t" style="font-weight:500;color:#000;" id="s-bruto-toon">€ 1.480</div>
+            <div class="rs-t">bruto</div>
+          </div>
+          <div class="rs-u"><div><div class="rs-l">Netto per maand</div><div class="rs-ls">na ~35% belasting (starter)</div></div><div class="rs-v" id="s-netto">€ 962</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="model-blok">
+      <div class="mhdr" onclick="toggleM('va')"><div class="mhl"><div class="mdot" id="dot-va"></div><div><div class="m-naam">Virtual Assistant</div><div class="m-sub">Administratief en operationeel ondersteunen</div></div></div><button class="mtog" id="tog-va" onclick="event.stopPropagation();toggleM('va')"></button></div>
+      <div class="mbody" id="body-va">
+        <div class="ipill" id="va-pill">Starttarief € 40 per uur</div>
+        <div class="sl-rij"><span class="sl-l">Uren per week als VA</span><input type="range" min="5" max="40" value="10" step="1" id="va-uren" oninput="calc()"><span class="sl-v" id="va-uren-v">10u</span></div>
+        <div class="rekensom">
+          <div class="rs-s"><div class="rs-t"><span id="va-ut">10</span> uur/week</div><div class="rs-arr">×</div><div class="rs-t">4 weken</div><div class="rs-arr">×</div><div class="rs-t">€ 40/uur</div><div class="rs-arr">=</div><div class="rs-t"><span id="va-umt">40</span> uur/maand</div></div>
+          <div class="rs-u"><div><div class="rs-l">Netto per maand</div><div class="rs-ls">na ~35% belasting (starter)</div></div><div class="rs-v" id="va-netto">€ 1.040</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eind">
+    <div class="eind-bg">€</div>
+    <div class="sc-eind">
+      <button class="sce starter on" onclick="setScenario('starter')">Starter<br><span class="sce-b">€ 200/deal · 40%</span></button>
+      <button class="sce gevorderd" onclick="setScenario('gevorderd')">Gevorderd<br><span class="sce-b">instelbaar</span></button>
+    </div>
+    <div class="eind-grid">
+      <div>
+        <div style="font-size:13px;font-weight:500;color:#f8f6f2;margin-bottom:8px;letter-spacing:0.04em;">Jouw potentieel</div>
+        <div class="eind-groot" id="eind-groot">€ 1.456</div>
+        <div class="eind-groot-sub">netto per maand · <span id="eind-scenario">startersscenario</span></div>
+      </div>
+      <div>
+        <div class="eind-rij">
+          <span class="eind-rl">Nu netto/maand</span>
+          <span class="eind-rv" id="eind-huidig">€ 2.100</span>
+        </div>
+        <div class="eind-rij">
+          <span class="eind-rl">Online ondernemen p/m</span>
+          <span class="eind-rv" id="eind-pot">€ 1.456</span>
+        </div>
+      </div>
+    </div>
+    <div class="eind-verschil">
+      <span class="eind-vl">Verschil per maand</span>
+      <span class="eind-vv" id="eind-verschil" style="color:#f8f6f2;">− € 644</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-logo">The Houses</div>
+    <div class="footer-sub">houseofclosers.nl · Den Haag</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     PAGINA 2 — DE OPLEIDING
+══════════════════════════ -->
+<div class="pagina" id="p1">
+
+  <div class="hero">
+    <div class="hero-bg">Opleiding</div>
+    <div class="hero-label">Jouw traject</div>
+    <h1 class="hero-h1">Van ja zeggen<br><em>tot leven op eigen voorwaarden</em></h1>
+    <p class="hero-p">Dit zijn de stappen. Van je eerste ja tot volledig zelfstandig werken.</p>
+  </div>
+
+  <div class="blok-zwart">
+    <div class="bz-bg">Traject</div>
+    <div class="bz-nr">Het programma</div>
+    <div class="bz-title">Stap voor stap — begeleid de hele weg</div>
+    <p class="bz-sub">The Houses begeleidt je van mindset tot je eerste opdracht. Coaching on the job totdat je investering is terugverdiend.</p>
+  </div>
+
+  <!-- BEZWAREN SECTIE -->
+  <div class="bezwaar-sectie">
+    <div class="bw-invoer-wrap">
+      <input class="bw-invoer" type="text" id="bw-input" onkeydown="if(event.key==='Enter')zoekBezwaar()" oninput="zoekBezwaar()">
+    </div>
+    <div class="bw-geen" id="bw-geen"></div>
+    <div class="bw-antwoord" id="bw-antwoord"></div>
+
+    <div class="bw-notities">
+      <div class="bwn-veld-wrap">
+        <div class="bwn-veld">
+          <span class="bwn-nr">1</span>
+          <input type="text" class="bwn-input" placeholder="Wat speelt bij jou in onzekerheden, twijfel of mogelijke feiten die je nodig hebt?">
+        </div>
+        <div class="bwn-veld">
+          <span class="bwn-nr">2</span>
+          <input type="text" class="bwn-input" placeholder="En wat nog meer?">
+        </div>
+        <div class="bwn-veld">
+          <span class="bwn-nr">3</span>
+          <input type="text" class="bwn-input" placeholder="Is er nog iets anders?">
+        </div>
+      </div>
+      <button class="bwn-reset" onclick="resetNotities()">Wis notities</button>
+    </div>
+  </div>
+
+  <!-- TIJDLIJN -->
+  <div class="tl-sectie">
+    <div class="tl-intro">
+      <div class="tl-label">Het programma</div>
+      <h2 class="tl-h2">Jouw traject</h2>
+    </div>
+    <div class="tijdlijn" id="tijdlijn"></div>
+  </div>
+
+  <div class="citaat">
+    <div class="citaat-txt">"Coaching on the job — totdat<br>je investering is terugverdiend."</div>
+    <div class="citaat-by">The Houses · Interne belofte aan elke alumni</div>
+  </div>
+
+  <!-- BELOFTE -->
+  <div class="belofte-sectie">
+    <div class="bs-bg">500+</div>
+    <div class="bs-label">Bewezen systeem, echte resultaten</div>
+    <h2 class="bs-h2">Niet beloven —<br><em>bewijzen</em></h2>
+    <div class="belofte-grid">
+      <div class="belofte-kaart">
+        <div class="bk-nr">500+</div>
+        <div class="bk-title">Alumni begeleid</div>
+        <div class="bk-sub">Meer dan 500 vrouwen gingen je voor en bouwden een eigen inkomen op.</div>
+      </div>
+      <div class="belofte-kaart">
+        <div class="bk-nr">1,5M</div>
+        <div class="bk-title">Omzet in 2 jaar</div>
+        <div class="bk-sub">The Houses groeide van nul naar 1,5 miljoen omzet in twee jaar tijd.</div>
+      </div>
+      <div class="belofte-kaart">
+        <div class="bk-nr">22jr</div>
+        <div class="bk-title">Saleservaring & opleiden</div>
+        <div class="bk-sub">Eveline brengt 22 jaar bewezen ervaring in sales en het opleiden van mensen mee.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eind">
+    <div class="eind-bg">Vrijheid</div>
+    <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#444;margin-bottom:20px;">Jouw eindpunt</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:48px;color:var(--zand);line-height:1.1;margin-bottom:16px;">Ik leef op mijn<br>eigen voorwaarden</div>
+    <p style="font-size:13px;color:#555;line-height:1.65;max-width:440px;">Eigen klanten. Eigen inkomen. Werken wanneer en waar je wil. Niet langer afhankelijk van een werkgever, een rooster of iemand anders die bepaalt wat jouw dag eruit ziet.</p>
+  </div>
+
+  <div class="footer">
+    <div class="footer-logo">The Houses</div>
+    <div class="footer-sub">houseofclosers.nl · Den Haag</div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  if(h>0) document.getElementById('scroll-bar').style.width=(window.scrollY/h*100)+'%';
+});
+
+function toonPagina(i){
+  document.querySelectorAll('.pagina').forEach((p,j)=>p.classList.toggle('on',i===j));
+  document.querySelectorAll('.nav-tab').forEach((t,j)=>t.classList.toggle('on',i===j));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══ BEZWAREN ══ */
+const bezwaren=[
+  {
+    keywords:['kan','talent','weet niet of','niet voor mij','geen ervaring','twijfel','durf'],
+    kort:'Ik weet niet of ik dit kan',
+    herkenning:'"Misschien is dit niet voor mij. Ik heb nooit in sales gewerkt."',
+    aanpak:'Sales is geen talent — het is een vaardigheid. Meer dan 500 vrouwen zonder salesachtergrond gingen je voor. Via het achtstaps gesprekskader leer je stap voor stap hoe je vanuit echte verbinding verkoopt — niet vanuit druk of trucjes.',
+    pills:['8-stappen gesprekskader','Coaching on the job','500+ alumni voor je']
+  },
+  {
+    keywords:['opdrachten','opdrachtgever','vind','niemand','klanten','werk','genoeg'],
+    kort:'Zijn er genoeg opdrachten?',
+    herkenning:'"Wat als ik klaar ben maar niemand vind?"',
+    aanpak:'Je hoeft niet koud te zoeken. Via de community van The Houses worden dagelijks live opdrachten gedeeld door ondernemers die actief op zoek zijn naar closers, setters en VA\'s.',
+    pills:['Dagelijks opdrachten in community','Warme introductie','Actieve opdrachtgevers']
+  },
+  {
+    keywords:['past','kies','closer','setter','va','welk','wat bij','model'],
+    kort:'Ik weet niet wat bij mij past',
+    herkenning:'"Closer, setter of VA — hoe kies ik wat bij mij past?"',
+    aanpak:'Geen gok. Via een officiële drijfverentest ontdek je hoe jij van nature communiceert, wat je energie geeft en waar je sterk in bent. Op basis daarvan maak je een bewuste, onderbouwde keuze.',
+    pills:['Drijfverentest','Closer / Setter / VA','Persoonlijke match']
+  },
+  {
+    keywords:['waar','te mooi','scam','echt','sceptisch','bewijs','reviews','geloofwaardig'],
+    kort:'Te mooi om waar te zijn?',
+    herkenning:'"Dit klinkt geweldig — maar is het echt zo?"',
+    aanpak:'Terecht dat je kritisch bent. The Houses heeft meer dan 60 geverifieerde reviews, 50+ video-interviews met alumni en een trackrecord van 1,5 miljoen omzet in 2 jaar. Geen loze beloftes — bewezen resultaten.',
+    pills:['60+ geverifieerde reviews','50+ alumni interviews','1,5M omzet in 2 jaar']
+  },
+  {
+    keywords:['partner','man','vriend','thuis','achter','gezin','niet eens','steun'],
+    kort:'Mijn partner staat er niet achter',
+    herkenning:'"Mijn partner vindt het maar niets."',
+    aanpak:'Dit herkennen we. Juist daarom begint The Houses met mindset. Veel vrouwen starten naast hun baan, waardoor het risico laag is en het bewijs vanzelf groeit.',
+    pills:['Naast loondienst starten','Laag financieel risico','Mindset coaching']
+  },
+  {
+    keywords:['tijd','druk','baan','fulltime','kinderen','gezin','wanneer','uren','te weinig'],
+    kort:'Ik heb te weinig tijd',
+    herkenning:'"Ik werk fulltime en heb een gezin. Wanneer moet ik dit doen?"',
+    aanpak:'The Houses is gebouwd voor vrouwen die dit naast hun leven opbouwen. Vanaf 5 uur per week kun je starten. Je bepaalt zelf je tempo.',
+    pills:['Vanaf 5 uur per week','Eigen tempo','Locatieonafhankelijk']
+  },
+  {
+    keywords:['omgeving','mensen','begrijpen','niet snappen','alleen','familie','vrienden','steunt niet'],
+    kort:'Mijn omgeving steunt mij niet',
+    herkenning:'"Mensen om mij heen snappen het niet."',
+    aanpak:'Je staat er niet alleen voor. The Houses heeft een community van 500+ vrouwen die exact begrijpen wat jij doorgaat. Wekelijkse live calls en coaches die je vooruit duwen.',
+    pills:['Community van 500+ vrouwen','Weekly live calls','Mensen die het begrijpen']
+  },
+  {
+    keywords:['geld','kosten','prijs','investering','betalen','duur','veel','risico'],
+    kort:'Het is veel geld',
+    herkenning:'"De investering is hoog. Wat als het niets wordt?"',
+    aanpak:'The Houses geeft coaching on the job totdat je investering is terugverdiend. Dat is de interne belofte aan elke alumni — geen vage garantie, maar concrete 1:1 begeleiding.',
+    pills:['Coaching tot investering terug','1:1 begeleiding','Interne belofte']
+  },
+  {
+    keywords:['waard','rendement','opbrengst','terugverdien','loon','salaris','vergelijking'],
+    kort:'Is het het geld waard?',
+    herkenning:'"Ik twijfel of de opbrengst opweegt tegen de investering."',
+    aanpak:'Laten we het doorrekenen. De calculator op pagina 1 laat zien wat realistisch haalbaar is in jouw specifieke situatie — netto, na belasting, vergeleken met je huidige salaris.',
+    pills:['Calculator laat het zien','Netto vergelijking','Realistisch potentieel']
+  },
+  {
+    keywords:['spannend','bang','durven','eng','stap','angstig','zenuwachtig','onzeker'],
+    kort:'Ik vind het echt spannend',
+    herkenning:'"Ik wil het wel maar durf de stap niet te zetten."',
+    aanpak:'Spannend is precies goed. Iedereen die nu succesvol is bij The Houses stond op dit zelfde punt. Twijfel normaliseert — maar actie is wat het verschil maakt.',
+    pills:['Evelines eigen verhaal','Twijfel is normaal','Kleine eerste stap']
+  },
+  {
+    keywords:['timing','moment','later','nu niet','te druk','wachten','straks','nog niet'],
+    kort:'De timing klopt niet',
+    herkenning:'"Nu is het even niet handig. Misschien later."',
+    aanpak:'Later is het zelden beter. De vrouwen die nu succesvol zijn hadden ook een drukke periode. Het juiste moment bestaat niet — de stap maken is wat het moment creëert.',
+    pills:['Naast bestaand leven starten','Eigen tempo','Nu is goed genoeg']
+  },
+];
+
+function resetNotities(){
+  document.querySelectorAll('.bwn-input').forEach(i=>i.value='');
+}
+
+function zoekBezwaar(){
+  const input=document.getElementById('bw-input').value.toLowerCase().trim();
+  if(!input) return;
+  const match=bezwaren.find(b=>b.keywords.some(k=>input.includes(k)));
+  const antEl=document.getElementById('bw-antwoord');
+  const geenEl=document.getElementById('bw-geen');
+  if(!match){
+    antEl.classList.remove('visible');
+    antEl.innerHTML='';
+    geenEl.classList.add('visible');
+    return;
+  }
+  geenEl.classList.remove('visible');
+  antEl.innerHTML=`
+    <div class="bwa-top">
+      <div class="bwa-tag">Wat jij denkt</div>
+      <div class="bwa-herkenning">${match.herkenning}</div>
+    </div>
+    <div class="bwa-bottom">
+      <div class="bwa-aanpak-label">Hoe The Houses dit aanpakt</div>
+      <div class="bwa-aanpak">${match.aanpak}</div>
+      <div class="bwa-pills">${match.pills.map(p=>`<span class="bwa-pill">${p}</span>`).join('')}</div>
+    </div>`;
+  antEl.classList.add('visible');
+  setTimeout(()=>antEl.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+/* ══ TIJDLIJN ══ */
+const stappen=[
+  {fase:'fase-begin',tag:'Begin',
+   titel:'Volmondig ja',
+   pills:['Jouw keuze','Jouw leven','Vanaf nu'],pillCls:['','','']},
+  {fase:'fase-mindset',tag:'Stap 01',
+   titel:'Ondernemersmindset',
+   pills:['Money mindset','Eigenaarschap','1:1 coach · 6 maanden'],pillCls:['','','groen']},
+  {fase:'fase-leren',tag:'Stap 02',
+   titel:'Drijfverentest',
+   pills:['Officiële test','Closing · Setting · VA','Jouw match'],pillCls:['groen','groen','groen']},
+  {fase:'fase-leren',tag:'Stap 03',
+   titel:'Onderneming opstarten',
+   pills:['KvK','Facturatie','Tarieven','Positionering'],pillCls:['groen','groen','groen','groen']},
+  {fase:'fase-leren',tag:'Stap 04',
+   titel:'Vakinhoudelijke training',
+   pills:['1:1 coach · 6 maanden','Opleiding closer · setter · VA','Gesprekstechnieken','Expert worden'],pillCls:['groen','groen','groen','groen']},
+  {fase:'fase-praktijk',tag:'Stap 05',
+   titel:'Opdrachtgevers',
+   pills:['Dagelijks in community','Geen koude acquisitie','Community van 500+'],pillCls:['paars','paars','paars']},
+  {fase:'fase-praktijk',tag:'Stap 06',
+   titel:'De juiste keuze maken',
+   pills:['Eigen kader','The Houses denkt mee','Bewust kiezen'],pillCls:['paars','paars','paars']},
+  {fase:'fase-praktijk',tag:'Stap 07',
+   titel:'Coaching on the job',
+   pills:['Tot investering terug','Directe feedback','Altijd begeleiding'],pillCls:['paars','paars','paars']},
+  {fase:'fase-eind',tag:'Resultaat',
+   titel:'Leven & werken op eigen voorwaarden',
+   pills:['Eigen inkomen','Eigen tijd','Eigen plek','Vrijheid'],pillCls:['zwart','zwart','zwart','zwart']},
+];
+
+document.getElementById('tijdlijn').innerHTML=stappen.map(s=>`
+  <div class="stap ${s.fase}">
+    <div class="stap-dot"></div>
+    <div class="stap-inner">
+      <div class="stap-tag">${s.tag}</div>
+      <div class="stap-titel">${s.titel}</div>
+      <div class="stap-pills">${s.pills.map((p,j)=>`<span class="pill ${s.pillCls[j]}">${p}</span>`).join('')}</div>
+    </div>
+  </div>`).join('');
+
+/* ══ COMPETENTIES ══ */
+const comps=[
+  {naam:'Doorzettingsvermogen',sub:'Je zet door ook als het even tegenzit — geen resultaat vandaag betekent niet geen resultaat morgen.'},
+  {naam:'Leergierigheid',sub:'Je staat open voor nieuwe inzichten, feedback en een andere manier van werken.'},
+  {naam:'Verbindingsvermogen',sub:'Je maakt snel en oprecht contact met mensen — je bent geïnteresseerd in wie iemand is.'},
+  {naam:'Zelfstandigheid',sub:'Je neemt initiatief zonder dat iemand je aanstuurt en pakt verantwoordelijkheid.'},
+  {naam:'Veerkracht',sub:'Je herstelt snel na een tegenvaller of afwijzing en laat je er niet door ontmoedigen.'},
+  {naam:'Ambitie',sub:'Je wil groeien en bent bereid daarvoor stappen te zetten — ook als het spannend is.'},
+];
+const standen=[{l:'Nog te ontwikkelen',i:'○',c:'s0'},{l:'In ontwikkeling',i:'◑',c:'s1'},{l:'Zit al sterk in mij',i:'●',c:'s2'}];
+const antw=new Array(6).fill(null);
+
+document.getElementById('comp-lijst').innerHTML=comps.map((c,i)=>`
+  <div class="comp-blok">
+    <div class="comp-naam">${c.naam}</div>
+    <div class="comp-sub-txt">${c.sub}</div>
+    <div class="stand-rij">${standen.map((s,j)=>`
+      <button class="stn ${s.c}" id="b${i}${j}" onclick="kies(${i},${j})">
+        <div class="stn-i">${s.i}</div>
+        <div class="stn-l">${s.l}</div>
+      </button>`).join('')}</div>
+  </div>`).join('');
+
+function kies(i,j){
+  antw[i]=j;
+  standen.forEach((_,k)=>document.getElementById(`b${i}${k}`).classList.toggle('on',k===j));
+  updateComps();
+}
+function updateComps(){
+  const n=antw.filter(a=>a!==null).length;
+  document.getElementById('vt').innerText=n;
+  if(n>0) document.getElementById('res-wrap').classList.add('visible');
+  const mee=comps.filter((_,i)=>antw[i]===2).map(c=>c.naam);
+  const bouw=comps.filter((_,i)=>antw[i]!==null&&antw[i]<2).map(c=>c.naam);
+  document.getElementById('mee-lijst').innerHTML=mee.length?mee.map(x=>`<span class="rpill">${x}</span>`).join(''):'<span class="res-empty">Nog geen sterktes aangevinkt</span>';
+  document.getElementById('bouw-lijst').innerHTML=bouw.length?bouw.map(x=>`<span class="rpill">${x}</span>`).join(''):'<span class="res-empty">Alles zit al sterk in jou</span>';
+
+  // SCORE BALKJE
+  const score=antw.filter(a=>a!==null).reduce((t,v)=>t+(v||0),0);
+  const maxScore=12;
+  const pct=Math.round(score/maxScore*100);
+  const scoreWrap=document.getElementById('concl-score-wrap');
+  scoreWrap.style.display=n>0?'block':'none';
+  document.getElementById('concl-score-pct').innerText=pct+'%';
+  document.getElementById('concl-balk-fill').style.width=pct+'%';
+  const teOntwikkelen=comps.filter((_,i)=>antw[i]!==null&&antw[i]<2).map(c=>c.naam);
+  let scoreSub='';
+  if(n<6) scoreSub=`${6-n} competentie${6-n===1?'':'s'} nog in te vullen.`;
+  else if(teOntwikkelen.length===0) scoreSub='Alle competenties zitten al sterk in jou.';
+  else scoreSub='We werken samen nog aan: '+teOntwikkelen.join(', ')+'.';
+  document.getElementById('concl-score-sub').innerText=scoreSub;
+
+  if(n===6){
+    document.getElementById('concl-txt').innerText='Jij beschikt al over '+pct+'% van de competenties die nodig zijn voor succes.';
+  } else {
+    document.getElementById('concl-txt').innerText=`Nog ${6-n} te gaan — dan zie je jouw volledige startprofiel.`;
+  }
+}
+
+/* ══ CALCULATOR ══ */
+let sit='loon',scenario='starter';
+const ms={closer:true,setter:false,va:false};
+
+function setSit(s){
+  sit=s;
+  document.querySelectorAll('.tgl').forEach((b,i)=>b.classList.toggle('on',i===(s==='loon'?0:1)));
+  document.getElementById('blok-loon').classList.toggle('hidden',s!=='loon');
+  document.getElementById('blok-zelf').classList.toggle('hidden',s!=='zelf');
+  calc();
+}
+function setScenario(s){
+  scenario=s;
+  document.querySelectorAll('.sc').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.sc.'+s).forEach(b=>b.classList.add('on'));
+  document.querySelectorAll('.sce').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.sce.'+s).forEach(b=>b.classList.add('on'));
+  document.getElementById('gev-inst').classList.toggle('hidden',s!=='gevorderd');
+  document.getElementById('eind-scenario').innerText=s==='starter'?'startersscenario':'groeiscenario';
+  calc();
+}
+function toggleM(m){
+  ms[m]=!ms[m];
+  document.getElementById('dot-'+m).classList.toggle('on',ms[m]);
+  document.getElementById('tog-'+m).classList.toggle('on',ms[m]);
+  document.getElementById('body-'+m).classList.toggle('open',ms[m]);
+  calc();
+}
+function netto(b){return Math.round(b*0.65);}
+function calc(){
+  let huidig=0;
+  if(sit==='loon'){
+    const n=parseInt(document.getElementById('netto').value)||0;
+    const u=parseInt(document.getElementById('uren-loon').value)||1;
+    document.getElementById('uren-loon-v').innerText=u+'u';
+    document.getElementById('loon-u').innerText=u;
+    huidig=n;
+    document.getElementById('loon-maand').innerText='€ '+n.toLocaleString('nl-NL');
+    document.getElementById('loon-uur').innerText='€ '+Math.round(n/(u*4));
+  } else {
+    const u=parseInt(document.getElementById('uur').value)||0;
+    const w=parseInt(document.getElementById('uwk').value)||0;
+    document.getElementById('uur-v').innerText='€ '+u;
+    document.getElementById('uwk-v').innerText=w+'u';
+    huidig=u*w*4;
+    document.getElementById('zelf-maand').innerText='€ '+huidig.toLocaleString('nl-NL');
+    document.getElementById('zelf-uur').innerText='€ '+u;
+  }
+  let comm=200,conv=0.40;
+  if(scenario==='gevorderd'){
+    comm=parseInt(document.getElementById('g-comm').value)||350;
+    conv=(parseInt(document.getElementById('g-conv').value)||50)/100;
+    document.getElementById('g-comm-v').innerText='€ '+comm;
+    document.getElementById('g-conv-v').innerText=Math.round(conv*100)+'%';
+  }
+  document.getElementById('closer-pill').innerText='€ '+comm+' commissie per deal · '+Math.round(conv*100)+'% conversie';
+  document.getElementById('c-convt').innerText=Math.round(conv*100)+'%';
+  const vaTarief=scenario==='gevorderd'?60:40;
+  document.getElementById('va-pill').innerText='Tarief € '+vaTarief+' per uur';
+  let totaal=0;const ond=[];
+  if(ms.closer){
+    const cc=parseInt(document.getElementById('c-calls').value)||0;
+    document.getElementById('c-calls-v').innerText=cc;
+    document.getElementById('c-ct').innerText=cc;
+    const deals=Math.round(cc*4*conv);
+    const net=netto(deals*comm);
+    document.getElementById('c-deals').innerText=deals;
+    document.getElementById('c-netto').innerText='€ '+net.toLocaleString('nl-NL');
+    totaal+=net;ond.push('closer');
+  }
+  if(ms.setter){
+    const su=parseInt(document.getElementById('s-uren').value)||0;
+    document.getElementById('s-uren-v').innerText=su+'u';
+    document.getElementById('s-ut').innerText=su;
+    // calls per week = uren per week / 2.4
+    const scallsPerWeek=Math.round(su/2.4);
+    // deals per maand = calls/week x 4 weken x 40% conversie
+    const sdealsPerMaand=Math.round(scallsPerWeek*4*0.40);
+    const sdealwaarde=scenario==='gevorderd'?comm:3200;
+    // bruto = commissie + flat fee
+    // commissie = deals x 7% x dealwaarde
+    const scommissie=Math.round(sdealsPerMaand*0.07*sdealwaarde);
+    const sflatfee=500;
+    const sbruto=scommissie+sflatfee;
+    const snet=netto(sbruto);
+    document.getElementById('s-calls').innerText=scallsPerWeek;
+    document.getElementById('s-deals').innerText=sdealsPerMaand;
+    document.getElementById('s-deals2').innerText=sdealsPerMaand;
+    document.getElementById('s-dw').innerText='€ '+sdealwaarde.toLocaleString('nl-NL');
+    document.getElementById('s-bruto-toon').innerText='€ '+sbruto.toLocaleString('nl-NL');
+    document.getElementById('s-netto').innerText='€ '+snet.toLocaleString('nl-NL');
+    document.getElementById('setter-pill').innerText='€ '+sdealwaarde.toLocaleString('nl-NL')+' dealwaarde · 40% conversie · + € 500 flat fee';
+    totaal+=snet;ond.push('setter');
+  }
+  if(ms.va){
+    const vu=parseInt(document.getElementById('va-uren').value)||0;
+    document.getElementById('va-uren-v').innerText=vu+'u';
+    document.getElementById('va-ut').innerText=vu;
+    document.getElementById('va-umt').innerText=vu*4;
+    const vaTarief=scenario==='gevorderd'?60:40;
+    document.getElementById('va-tarief-toon')?document.getElementById('va-tarief-toon').innerText='€ '+vaTarief:'';
+    const net=netto(vu*4*vaTarief);
+    document.getElementById('va-netto').innerText='€ '+net.toLocaleString('nl-NL');
+    totaal+=net;ond.push('VA');
+  }
+  const verschil=totaal-huidig;
+  document.getElementById('eind-groot').innerText='€ '+totaal.toLocaleString('nl-NL');
+  document.getElementById('eind-huidig').innerText='€ '+huidig.toLocaleString('nl-NL');
+  document.getElementById('eind-pot').innerText='€ '+totaal.toLocaleString('nl-NL');
+
+
+  const vEl=document.getElementById('eind-verschil');
+  vEl.innerText=(verschil>=0?'+ € ':'− € ')+Math.abs(verschil).toLocaleString('nl-NL');
+  vEl.style.color=verschil>=0?'#4ade80':'#666';
+}
+calc();
+</script>
+</body>
+</html>
